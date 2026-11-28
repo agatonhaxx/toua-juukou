@@ -331,8 +331,7 @@ just deploy wall-e root@wall-e
 
 The file is re-read on every authentication, so a rotation needs no restart and
 leaves the collections in `/var/lib/radicale/collections` alone. Clients point at
-`https://dav.local.huxe.eu` while on the tailnet, where the collection UI is at
-`/.web/`.
+`https://dav.huxe.eu` from anywhere, where the collection UI is at `/.web/`.
 
 ## Backups
 
@@ -402,8 +401,8 @@ Service URLs:
 - Kanidm: `https://sso.huxe.eu`
 - Vaultwarden: `https://vault.huxe.eu`
 - Atuin: `https://atuin.huxe.eu`
-- CalDAV and CardDAV: `https://dav.local.huxe.eu`, tailnet only — Radicale, with
-  its collection UI at `/.web/`
+- CalDAV and CardDAV: `https://dav.huxe.eu` — Radicale, with its collection UI at
+  `/.web/`
 - Tailnet control server: `https://headscale.huxe.eu` (see [Tailnet](#tailnet))
 
 The media services run on Baymax and are reached over the LAN:
@@ -420,14 +419,17 @@ The media services run on Baymax and are reached over the LAN:
 - immich: `http://baymax:2283`
 
 Wall-E serves names for them by proxying over Tailscale, and serves Radicale the
-same way, though that one runs on Wall-E itself. `https://pics.huxe.eu` and
-`https://stream.huxe.eu` are public and need a Cloudflare A/AAAA record pointing
-at Wall-E. The other eight are named under `local.huxe.eu` instead —
-`https://radarr.local.huxe.eu` and `https://dav.local.huxe.eu`, for instance —
-and served only to clients on the tailnet: MagicDNS resolves them through
-headscale, so they need no public record, and nginx refuses every other source.
+same way, though that one runs on Wall-E itself. `https://pics.huxe.eu`,
+`https://stream.huxe.eu`, `https://music.huxe.eu` and `https://dav.huxe.eu` are
+public and need a Cloudflare A/AAAA record pointing at Wall-E. The other seven
+are named under `local.huxe.eu` instead — `https://radarr.local.huxe.eu`, for
+instance — and served only to clients on the tailnet: MagicDNS resolves them
+through headscale, so they need no public record, and nginx refuses every other
+source.
 Certificates come from the Cloudflare DNS challenge in both cases, so no A record
-is needed to issue one.
+is needed to issue one. Keep `dav`'s record DNS-only: behind Cloudflare's proxy,
+nginx would log Cloudflare's addresses and the fail2ban jail on Radicale's `401`s
+would ban them instead of the client.
 Two settings stay in a WebUI: Jellyfin needs
 Wall-E's tailnet address under *Known proxies* to see client addresses instead of
 the proxy's, and qBittorrent needs its own name allowed by the host-header

@@ -44,6 +44,25 @@ in
       programs.dank-material-shell = {
         enable = lib.mkDefault config.toua.programs.dms.enable;
 
+        # Two of upstream's checkPhase tests bind a unix socket inside the Go
+        # test's temp dir, and Linux caps `sun_path` at 108 bytes including the
+        # NUL. Upstream only ever runs those in CI, where the build happens
+        # sandboxed in /build; with `sandbox = false`
+        # (modules/shared/nix.nix) the build lives in /nix/var/nix/b/<hash>,
+        # which pushes the socket paths to 113 bytes and turns `bind` into
+        # EINVAL. Skip just those two so the rest of the suite still runs.
+        #
+        # Built through the flake's own `mkDmsShell` — the same function the
+        # module uses for its default — because dms-shell is not a nixpkgs
+        # attribute and so never appears in Home Manager's `pkgs`.
+        package = lib.mkDefault (
+          (inputs.dms.lib.mkDmsShell pkgs).overrideAttrs (_: {
+            checkFlags = [
+              "-skip=^(TestServerRequestTimesOutWithoutGreeting|TestServerRequestReportsClosedConnection)$"
+            ];
+          })
+        );
+
         # Not optional, and off by default upstream: `enable` alone installs the
         # shell and starts nothing at all.
         systemd.enable = lib.mkDefault config.toua.programs.dms.enable;

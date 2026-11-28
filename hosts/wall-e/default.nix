@@ -14,7 +14,6 @@ let
   # which is the only thing that resolves them; headscale publishes the record.
   tailnetServices = [
     # keep-sorted start
-    "music"
     "prowlarr"
     "qbittorrent"
     "radarr"
@@ -115,13 +114,29 @@ in
             proxy.host = "baymax";
           };
 
-          # Radicale serves the tailnet's calendars and contacts. It runs on this
-          # host rather than on baymax, so its backend is loopback — the same
-          # `proxy` entry the names above use, which is what gets it the
-          # tailnet-only source check, the certificate and the MagicDNS record.
+          # Public for the same reason, and useful from a phone away from the
+          # tailnet, where the music actually gets played.
+          music = {
+            domain = "music.${domain}";
+            proxy.host = "baymax";
+          };
+
+          # Radicale serves the calendars and contacts. It runs on this host
+          # rather than on baymax, so its backend is loopback — the same `proxy`
+          # entry the names above use, which is what gets it the certificate.
+          # It is public, because calendar clients are often away from the
+          # tailnet: the name resolves through a Cloudflare record maintained
+          # outside this repo, and Radicale's own authentication is the gate.
           radicale.proxy = {
             host = "127.0.0.1";
-            access = "tailnet";
+
+            # The collection UI uploads a whole addressbook in one PUT, which
+            # passes nginx's 1m default quickly.
+            maxBodySize = "10m";
+
+            # Its own access log, so the fail2ban jail below counts Radicale's
+            # 401s alone rather than every vhost's.
+            extraConfig = "access_log /var/log/nginx/radicale.access.log;";
           };
 
           # The status page watches every service a client can reach, through
@@ -143,7 +158,7 @@ in
               (check "wall-e" "kanidm" "https://sso.${domain}/status" 200)
               (check "wall-e" "vaultwarden" "https://vault.${domain}/alive" 200)
               (check "wall-e" "atuin" "https://atuin.${domain}/" null)
-              (check "wall-e" "radicale" "https://dav.local.${domain}/" null)
+              (check "wall-e" "radicale" "https://dav.${domain}/" null)
 
               # baymax, over the tailnet. `/` is checked rather than a health
               # path where the service has none a release keeps stable — a
@@ -156,7 +171,7 @@ in
               (check "baymax" "prowlarr" "https://prowlarr.local.${domain}/" null)
               (check "baymax" "qbittorrent" "https://qbittorrent.local.${domain}/" null)
               (check "baymax" "sabnzbd" "https://sabnzbd.local.${domain}/" null)
-              (check "baymax" "navidrome" "https://music.local.${domain}/" null)
+              (check "baymax" "navidrome" "https://music.${domain}/" null)
               (check "baymax" "slskd" "https://slskd.local.${domain}/" null)
             ];
           };
@@ -357,8 +372,9 @@ in
     };
   };
 
-  # The only port on the public internet. `ignoreIP` stays loopback-only, so a
-  # self-inflicted ban is a console login away; key auth does not fail by accident.
+  # sshd was the only public service fail2ban watched. `ignoreIP` stays
+  # loopback-only, so a self-inflicted ban is a console login away; key auth does
+  # not fail by accident.
   services.fail2ban = {
     enable = true;
     maxretry = 5;
@@ -369,4 +385,29 @@ in
       maxtime = "192h";
     };
   };
+
+  # Radicale stands on a password alone and has no lockout of its own, so its
+  # repeated 401s are banned. The vhost logs to a file of its own (see
+  # radicale.proxy), where nginx records the client's address rather than the
+  # loopback peer. A client that has not yet sent credentials also gets a 401,
+  # so one stuck on a stale password is banned too, and recovers when the ban
+  # expires.
+  services.fail2ban.jails.radicale = {
+    filter.Definition = {
+      failregex = ''^<HOST> \- \S+ \[\] "[^"]*" 401 .+$'';
+      datepattern = "{^LN-BEG}";
+    };
+
+    settings = {
+      port = "http,https";
+      logpath = "/var/log/nginx/radicale.access.log";
+      findtime = 600;
+      bantime = 3600;
+      maxretry = 10;
+    };
+  };
+
+  # fail2ban opens its jails at boot, and the vhost's log file appears when
+  # nginx starts.
+  systemd.services.fail2ban.after = [ "nginx.service" ];
 }

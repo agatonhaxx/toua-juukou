@@ -1,0 +1,19 @@
+vobject: accept the long ENCODING=BASE64 spelling on serialization
+
+VCardTextBehavior.decode() base64-decodes the value of any property that
+carries an ENCODING parameter, but encode() only re-encodes it when that
+parameter is the short form "B". A vCard using "ENCODING=BASE64" therefore
+keeps a bytes value and reaches backslashEscape(), which fails with
+"TypeError: a bytes-like object is required, not 'str'".
+
+--- a/vobject/vcard.py
++++ b/vobject/vcard.py
+@@ -146,7 +146,7 @@
+         """
+         if not line.encoded:
+             encoding = getattr(line, 'encoding_param', None)
+-            if encoding and encoding.upper() == cls.base64string:
++            if encoding and encoding.upper() in (cls.base64string, 'BASE64'):
+                 if isinstance(line.value, bytes):
+                     line.value = codecs.encode(line.value, "base64").decode("utf-8").replace('\n', '')
+                 else:

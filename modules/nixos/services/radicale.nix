@@ -28,9 +28,10 @@ in
     # the `0.0.0.0` default.
     host = "127.0.0.1";
 
-    # Named under the MagicDNS base domain, like the endpoints wall-e fronts for
-    # baymax: only MagicDNS resolves it, and it has no public record.
-    domain = "dav.local.${toua.domain}";
+    # Public, because calendar clients are often away from the tailnet. The
+    # Cloudflare record for this name is maintained outside this repo, and
+    # nginx serves it to any source: Radicale's own authentication is the gate.
+    domain = "dav.${toua.domain}";
   };
 
   config = lib.mkIf cfg.enable (
