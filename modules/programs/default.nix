@@ -5,7 +5,7 @@
   ...
 }:
 let
-  inherit (import ../../shared/lib.nix { inherit lib; })
+  inherit (import ../shared/lib.nix { inherit lib; })
     importDir
     mkEnabledPackages
     mkProgramToggles
@@ -18,7 +18,10 @@ in
   # file, so they are imported here.
   imports = importDir { dir = ./.; };
 
-  # A toggle and a package per CLI tool, both driven by the host's selection.
+  # A toggle and a package per tool, both driven by the host's selection. Only
+  # `wezterm` is listed from the graphical set: every other GUI program is
+  # configured by its own module beside this file, which carries its toggle
+  # itself.
   programs =
     mkProgramToggles cfg [
       # keep-sorted start
@@ -35,6 +38,7 @@ in
       "navi"
       "ripgrep"
       "starship"
+      "wezterm"
       "yazi"
       "zk"
       "zoxide"
@@ -52,18 +56,16 @@ in
     bitwarden-cli = pkgs.bitwarden-cli;
     coreutils = pkgs.uutils-coreutils-noprefix;
     curl = pkgs.curl;
+    devenv = pkgs.devenv;
     dust = pkgs.dust;
     ffmpeg = pkgs.ffmpeg;
     flow = pkgs.flow;
     # gcloud = pkgs.google-cloud-sdk;
     helm = pkgs.kubernetes-helm;
-    htpasswd = pkgs.apacheHttpd;
     jless = pkgs.jless;
-    jnv = pkgs.jnv;
     just = pkgs.just;
     kubectl = pkgs.kubectl;
     nix-diff = pkgs.nix-diff;
-    openssl = pkgs.openssl;
     ouch = pkgs.ouch;
     sops = pkgs.sops;
     yq = pkgs.yq-go;

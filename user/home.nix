@@ -2,8 +2,7 @@
 {
   imports = [
     # keep-sorted start
-    ../modules/programs/cli
-    ../modules/programs/gui
+    ../modules/programs
     ./agents
     ./options.nix
     ./shells

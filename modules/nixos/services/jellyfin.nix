@@ -4,36 +4,30 @@
   ...
 }:
 let
-  inherit (import ../../shared/lib.nix { inherit lib; }) mkServiceOption;
+  inherit (import ../../shared/lib.nix { inherit lib; }) mkDataService;
 
   cfg = config.toua.services.jellyfin;
 in
-{
-  options.toua.services.jellyfin =
-    mkServiceOption "jellyfin" {
-      port = 8096;
+mkDataService {
+  inherit config;
 
-      # Reached over the LAN rather than through a proxy, so it listens on every
-      # interface.
-      host = "0.0.0.0";
-    }
-    // {
-      dataDir = lib.mkOption {
-        type = lib.types.path;
-        default = "/var/lib/jellyfin";
-        description = "Jellyfin's own files; the upstream module creates and owns its config, log and cache subdirectories.";
-      };
-    };
+  name = "jellyfin";
+  port = 8096;
 
-  config = lib.mkIf cfg.enable {
-    services.jellyfin = {
-      enable = true;
-      dataDir = cfg.dataDir;
+  # Reached over the LAN rather than through a proxy, so it listens on every
+  # interface.
+  host = "0.0.0.0";
 
-      # `openFirewall` deliberately stays off: it assumes the default ports,
-      # while the port below is the one this configuration was written against.
-    };
+  dataDirDescription = "Jellyfin's own files; the upstream module creates and owns its config, log and cache subdirectories.";
 
+  serviceConfig = {
+    dataDir = cfg.dataDir;
+
+    # `openFirewall` deliberately stays off: it assumes the default ports,
+    # while the port below is the one this configuration was written against.
+  };
+
+  extraConfig = {
     # Port and bind address are WebUI settings, so `cfg.port` only records where
     # it is expected to listen; the UDP ports are DLNA discovery for TV clients.
     networking.firewall = {

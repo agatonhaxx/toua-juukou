@@ -26,6 +26,13 @@ in
   xdg.mimeApps = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && config.programs.chromium.enable) {
     enable = true;
     associations.added = associations;
-    defaultApplications = associations;
+    # Firefox is the default browser where it is enabled; Chromium stays a
+    # registered handler for those types and keeps PDFs.
+    defaultApplications = lib.mkMerge [
+      (lib.mkIf (!config.programs.firefox.enable) associations)
+      (lib.mkIf config.programs.firefox.enable {
+        "application/pdf" = associations."application/pdf";
+      })
+    ];
   };
 }

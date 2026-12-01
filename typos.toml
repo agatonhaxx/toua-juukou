@@ -18,4 +18,5 @@ extend-exclude = [
 
   # One public key per line.
   "keys/authorized_keys",
+  "user/eek/nvim/*"
 ]

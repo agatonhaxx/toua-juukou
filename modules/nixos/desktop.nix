@@ -2,6 +2,7 @@
   inputs,
   config,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -14,6 +15,12 @@ in
   imports = [ inputs.catppuccin.nixosModules.catppuccin ];
 
   config = lib.mkMerge [
+    {
+      # Packages the machine itself provides, not any user. Anything a user or a
+      # script calls belongs in `modules/programs/*`, which also covers Darwin.
+      environment.systemPackages = lib.optional graphical pkgs.xdg-utils;
+    }
+
     {
       catppuccin = {
         enable = true;

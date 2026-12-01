@@ -66,8 +66,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nvim-eek.url = "github:agatonhaxx/nvim-eek";
-    nvim-eek.inputs.nixpkgs.follows = "nixpkgs";
+    nixvim = {
+      url = "github:nix-community/nixvim";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
 
     # The navi cheatsheets. A bare data repo — no flake.nix, just `cheat/` — so
     # it is read as a plain source tree rather than as a flake.
@@ -79,6 +81,26 @@
 
   outputs =
     inputs:
+    let
+      # The shared Neovim configuration, built against a given package set.
+      # home-manager imports the same module directly; devshells and other
+      # repos call `lib.mkNvim` and pass extra nixvim modules of their own.
+      mkNvim =
+        {
+          pkgs,
+          modules ? [ ],
+          extraSpecialArgs ? { },
+        }:
+        (inputs.nixvim.lib.evalNixvim {
+          inherit extraSpecialArgs;
+          system = pkgs.stdenv.hostPlatform.system;
+          modules = [
+            { nixpkgs.pkgs = pkgs; }
+            ./user/eek/nvim
+          ]
+          ++ modules;
+        }).config.build.package;
+    in
     inputs.flake-parts.lib.mkFlake { inherit inputs; } {
       systems = [
         # keep-sorted start
@@ -99,25 +121,17 @@
 
       flake.overlays.default = import ./pkgs/overlay.nix;
 
+      flake.lib.mkNvim = mkNvim;
+
       perSystem =
         { config, pkgs, ... }:
-        let
-          removeDsStore = pkgs.writeShellScript "remove-ds-store" ''
-            cd "$(git rev-parse --show-toplevel)"
-            find . -path './.git' -prune -o -type f -name '.DS_Store' -delete
-
-            while IFS= read -r -d "" path; do
-              if [[ "$path" == ".DS_Store" || "$path" == */.DS_Store ]]; then
-                git add -u -- "$path"
-              fi
-            done < <(git ls-files --cached -z)
-          '';
-        in
         {
           # Built from `pkgs` here rather than picked up through the overlay
           # below: the overlay is applied through `nixpkgs.overlays` in
           # modules/shared/nix.nix, which a per-system package set never sees.
           packages.flow = pkgs.callPackage ./pkgs/flow/package.nix { };
+
+          packages.nvim = mkNvim { inherit pkgs; };
 
           # Exposed as the flake `formatter`, so `nix fmt` and the `treefmt` from
           # the devshell below run the exact same formatters over the same tree.
@@ -145,15 +159,6 @@
 
             settings.hooks = {
               treefmt.enable = true;
-
-              remove-ds-store = {
-                enable = true;
-                name = "remove .DS_Store files";
-                entry = "${removeDsStore}";
-                language = "system";
-                pass_filenames = false;
-                always_run = true;
-              };
             };
           };
 
@@ -179,6 +184,12 @@
               # keep-sorted start
               pkgs.disko
               pkgs.nixos-anywhere
+              # keep-sorted end
+
+              # Spec-driven planning. Specs and changes live in `openspec/`
+              # and are committed with the code.
+              # keep-sorted start
+              pkgs.openspec
               # keep-sorted end
             ];
           };

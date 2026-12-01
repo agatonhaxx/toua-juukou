@@ -4,7 +4,7 @@
   ...
 }:
 let
-  inherit (import ../../shared/lib.nix { inherit lib; }) mkServiceOption;
+  inherit (import ../../shared/lib.nix { inherit lib; }) mkDataService;
 
   cfg = config.toua.services.seerr;
 
@@ -13,33 +13,28 @@ let
   # the arrs' modules carry.
   isCustomDataDir = cfg.dataDir != "/var/lib/seerr";
 in
-{
-  options.toua.services.seerr =
-    mkServiceOption "seerr" {
-      # Jellyseerr's port, which Seerr kept.
-      port = 5055;
+mkDataService {
+  inherit config;
 
-      # Reached over the LAN rather than through a proxy. The module has no
-      # bind-address setting, so this only records where it answers.
-      host = "0.0.0.0";
-    }
-    // {
-      dataDir = lib.mkOption {
-        type = lib.types.path;
-        default = "/var/lib/seerr";
-        description = "Backing directory for Seerr's configuration and database; the service still sees it at `/var/lib/seerr`.";
-      };
-    };
+  name = "seerr";
 
-  config = lib.mkIf cfg.enable {
+  # Jellyseerr's port, which Seerr kept.
+  port = 5055;
+
+  # Reached over the LAN rather than through a proxy. The module has no
+  # bind-address setting, so this only records where it answers.
+  host = "0.0.0.0";
+
+  dataDirDescription = "Backing directory for Seerr's configuration and database; the service still sees it at `/var/lib/seerr`.";
+
+  serviceConfig = {
     # Jellyseerr and Overseerr merged into Seerr; a new install takes the merged
     # name, so there is nothing to migrate from `services.jellyseerr`.
-    services.seerr = {
-      enable = true;
-      openFirewall = true;
-      port = cfg.port;
-    };
+    openFirewall = true;
+    port = cfg.port;
+  };
 
+  extraConfig = {
     # The upstream module creates and owns its default state directory. A host
     # directory is made here and mounted over the private state path, where
     # systemd's DynamicUser idmap makes it writable to the service.

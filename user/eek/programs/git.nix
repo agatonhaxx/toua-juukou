@@ -5,7 +5,7 @@
   ...
 }:
 {
-  # Identity is personal, not per-program: `modules/programs/cli/git.nix` only
+  # Identity is personal, not per-program: `modules/programs/git.nix` only
   # installs git for every user, this module says who commits.
   programs.git = lib.mkIf config.programs.git.enable {
     settings.user = {

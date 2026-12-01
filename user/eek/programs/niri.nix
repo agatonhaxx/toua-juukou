@@ -20,7 +20,7 @@ in
 
   # The launcher the session runs is vicinae rather than DMS's spotlight, so its
   # daemon comes up with niri the same way — the unit is in
-  # `modules/programs/gui/vicinae.nix`.
+  # `modules/programs/vicinae.nix`.
   toua.programs.vicinae.enable = lib.mkIf niriEnabled true;
 
   # Wayland/Linux-only, gated on the same flag as the session: otherwise a Darwin

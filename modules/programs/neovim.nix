@@ -5,7 +5,7 @@
   ...
 }:
 let
-  enabled = config.programs.neovim.enable || (config.programs.nvim-eek.enable or false);
+  enabled = config.toua.programs.neovim.enable;
   mimeTypes = [
     "application/json"
     "text/english"
@@ -27,8 +27,6 @@ let
   associations = lib.genAttrs mimeTypes (_: "nvim.desktop");
 in
 {
-  programs.neovim.enable = lib.mkDefault config.toua.programs.neovim.enable;
-
   xdg.mimeApps = lib.mkIf (pkgs.stdenv.hostPlatform.isLinux && enabled) {
     enable = true;
     associations.added = associations;

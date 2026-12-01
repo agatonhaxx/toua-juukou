@@ -2,11 +2,6 @@
 let
   groups = import ../../modules/groups.nix;
   inherit (import ../../modules/shared/lib.nix { inherit lib; }) mkDefaults;
-
-  # Wheel-debounce windows, from evtest captures of this mouse: chatter lands
-  # within a few ms of its tick, a real reversal never under 120 ms.
-  reverseWindow = 80;
-  repeatWindow = 10;
 in
 {
   imports = [
@@ -70,7 +65,6 @@ in
     (mkDefaults {
       programs.dms.enable = true;
       programs.niri.enable = true;
-      games.bar.enable = true;
       desktop.gnome.enable = true;
       desktop.niri.enable = true;
       displayManager.greeter = "dms";
@@ -156,24 +150,6 @@ in
     user = "postgres";
     group = "postgres";
     mode = "0700";
-  };
-
-  # This host's wheel repeats detents — a worn encoder — so the filter runs below
-  # libinput via interception-tools; it stays per-host, not as a fleet policy.
-  services.interception-tools = {
-    enable = true;
-
-    # Contributes the filter to udevmon's PATH, which is where the job finds it
-    # by name.
-    plugins = [ pkgs.mouse-wheel-debounce ];
-
-    udevmonConfig = ''
-      - JOB: "intercept -g $DEVNODE | mouse-wheel-debounce --reverse-window ${toString reverseWindow} --repeat-window ${toString repeatWindow} | uinput -d $DEVNODE"
-        DEVICE:
-          NAME: "Mionix Co. Naos 3200 Mouse"
-          EVENTS:
-            EV_REL: [REL_WHEEL, REL_WHEEL_HI_RES]
-    '';
   };
 
   services.openssh = {

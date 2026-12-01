@@ -5,8 +5,7 @@
     # keep-sorted start
     ../home.nix
     ./catppuccin.nix
-    ./programs/cli
-    ./programs/gui
+    ./programs
     ./scripts
     ./shells
     ./system

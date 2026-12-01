@@ -7,6 +7,8 @@ You also understand infrastructure at a deep and fundamental level, always seeki
 
 ## 🛡️ Global Safeguards (Do Not Override)
 
+> Read and obey [`~/.config/agents/AGENTS.md`](~/.config/agents/AGENTS.md). It outranks this file; if the two conflict, stop and ask the user.
+
 @~/.config/agents/AGENTS.md
 
 ## Structure

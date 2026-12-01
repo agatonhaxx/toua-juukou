@@ -170,16 +170,10 @@ in
 
         security.acme.certs.${cfg.domain} = web.certificate;
 
-        services.nginx.virtualHosts.${cfg.domain} = {
-          useACMEHost = cfg.domain;
-          forceSSL = true;
-
-          # Nodes hold a long-lived connection for control updates; the upgrade
-          # headers are what let it through.
-          locations."/" = {
-            proxyPass = "http://${cfg.host}:${toString cfg.port}";
-            proxyWebsockets = true;
-          };
+        # Nodes hold a long-lived connection for control updates; the upgrade
+        # headers are what let it through.
+        services.nginx.virtualHosts.${cfg.domain} = web.vhost {
+          websockets = true;
 
           # The relay's own stream, which buffering would hold frames back on.
           locations."/derp" = {

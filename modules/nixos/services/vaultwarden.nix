@@ -104,26 +104,16 @@ in
           };
         };
 
-        services.nginx.virtualHosts.${cfg.domain} = {
-          useACMEHost = cfg.domain;
-          forceSSL = true;
-
-          locations."/" = {
-            proxyPass = "http://${cfg.host}:${toString cfg.port}";
-
-            # The web vault's notifications ride a websocket on the same path.
-            proxyWebsockets = true;
-
-            extraConfig = ''
-              # vaultwarden authenticates on this header, and nginx drops it from
-              # proxied requests unless told otherwise.
-              proxy_pass_header Authorization;
-
-              # Attachments are uploaded through here, and nginx's own 1M default
-              # rejects anything larger before vaultwarden ever sees it.
-              client_max_body_size 128m;
-            '';
-          };
+        # The web vault's notifications ride a websocket on the same path.
+        #
+        # vaultwarden authenticates on the authorization header, and nginx drops
+        # it from proxied requests unless told otherwise. Attachments are
+        # uploaded through here, and nginx's own 1M default rejects anything
+        # larger before vaultwarden ever sees it.
+        services.nginx.virtualHosts.${cfg.domain} = web.vhost {
+          websockets = true;
+          maxBodySize = "128m";
+          extraConfig = "proxy_pass_header Authorization;";
         };
       })
     ]

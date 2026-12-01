@@ -4,7 +4,7 @@
   ...
 }:
 let
-  inherit (import ../../shared/lib.nix { inherit lib; }) mkServiceOption;
+  inherit (import ../../shared/lib.nix { inherit lib; }) mkDataService;
 
   cfg = config.toua.services.sabnzbd;
 
@@ -12,50 +12,46 @@ let
   # and neither takes an absolute path.
   stateDir = config.services.sabnzbd.stateDir;
 in
-{
-  options.toua.services.sabnzbd =
-    mkServiceOption "sabnzbd" {
-      # Upstream defaults to 8080, which the qBittorrent WebUI already holds.
-      port = 8081;
-      host = "0.0.0.0";
-    }
-    // {
-      dataDir = lib.mkOption {
-        type = lib.types.path;
-        default = "/var/lib/sabnzbd";
-        description = "Directory holding `sabnzbd.ini`.";
-      };
+mkDataService {
+  inherit config;
 
-      incompleteDir = lib.mkOption {
-        type = lib.types.path;
-        default = "${cfg.dataDir}/incomplete";
-        description = "Where sabnzbd assembles downloads (`misc.download_dir`).";
-      };
+  name = "sabnzbd";
 
-      completeDir = lib.mkOption {
-        type = lib.types.path;
-        default = "${cfg.dataDir}/complete";
-        description = "Where finished downloads are moved (`misc.complete_dir`).";
-      };
+  # Upstream defaults to 8080, which the qBittorrent WebUI already holds.
+  port = 8081;
+
+  dataDirDescription = "Directory holding `sabnzbd.ini`.";
+
+  extraOptions = {
+    incompleteDir = lib.mkOption {
+      type = lib.types.path;
+      default = "${cfg.dataDir}/incomplete";
+      description = "Where sabnzbd assembles downloads (`misc.download_dir`).";
     };
 
-  config = lib.mkIf cfg.enable {
-    services.sabnzbd = {
-      enable = true;
-      openFirewall = true;
+    completeDir = lib.mkOption {
+      type = lib.types.path;
+      default = "${cfg.dataDir}/complete";
+      description = "Where finished downloads are moved (`misc.complete_dir`).";
+    };
+  };
 
-      settings.misc = {
-        host = cfg.host;
-        port = cfg.port;
-        download_dir = cfg.incompleteDir;
-        complete_dir = cfg.completeDir;
-      };
+  serviceConfig = {
+    openFirewall = true;
 
-      # The WebUI keeps its indexers, news servers and API key in the ini it
-      # generates; left off, the module writes it read-only and those saves go.
-      allowConfigWrite = true;
+    settings.misc = {
+      host = cfg.host;
+      port = cfg.port;
+      download_dir = cfg.incompleteDir;
+      complete_dir = cfg.completeDir;
     };
 
+    # The WebUI keeps its indexers, news servers and API key in the ini it
+    # generates; left off, the module writes it read-only and those saves go.
+    allowConfigWrite = true;
+  };
+
+  extraConfig = {
     # The unit works from `/var/lib/<stateDir>` with no option to move it, so the
     # data directory is bound over it.
     systemd.services.sabnzbd.serviceConfig.BindPaths = [ "${cfg.dataDir}:/var/lib/${stateDir}" ];

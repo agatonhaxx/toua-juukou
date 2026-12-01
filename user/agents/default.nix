@@ -47,6 +47,11 @@ in
     hooks.UserPromptSubmit = factHook;
   };
 
+  # Claude Code's data belongs under XDG. It is set explicitly because
+  # `home.stateVersion` is still 26.05, where Home Manager keeps the legacy
+  # ~/.claude default and warns about it.
+  programs.claude-code.configDir = lib.mkIf config.programs.claude-code.enable "${config.xdg.configHome}/claude";
+
   # Codex reads the same structure from CODEX_HOME/hooks.json, but asks the user
   # to trust a hook once via `/hooks` before running it.
   programs.codex.hooks = lib.mkIf config.programs.codex.enable {

@@ -44,6 +44,12 @@ let
       enable = lib.mkDefault cfg.${name}.enable;
     });
 
+  # The program names a group selection contributes, deduplicated. Linux and
+  # Darwin both derive `toua.programs` through this, so a group edited later
+  # cannot reach one platform and miss the other.
+  programNames =
+    groups: lib.unique (lib.concatMap (group: builtins.attrNames (group.programs or { })) groups);
+
   # Explicit mappings cover names such as yq -> yq-go.
   mkEnabledPackages =
     cfg: packages:
@@ -148,6 +154,53 @@ let
       };
     };
 
+  # Declares `toua.services.<name>` with a data directory, and enables
+  # `services.<service>` under `mkIf cfg.enable`. The helper owns only the
+  # option set and the guard: the data-directory attribute, firewall and
+  # tempfiles stay in `serviceConfig`/`extraConfig`, because they differ from
+  # one service to the next, and `service` may not match the option name
+  # (`pics` runs immich).
+  mkDataService =
+    {
+      config,
+      name,
+      service ? name,
+      port,
+      host ? "0.0.0.0",
+      dataDir ? "/var/lib/${service}",
+      dataDirDescription ? "The ${name} data directory.",
+      extraOptions ? { },
+      serviceConfig ? { },
+      extraConfig ? { },
+    }:
+    let
+      cfg = config.toua.services.${name};
+    in
+    {
+      options.toua.services.${name} =
+        mkServiceOption name { inherit port host; }
+        // {
+          dataDir = mkOption {
+            type = types.path;
+            default = dataDir;
+            description = dataDirDescription;
+          };
+        }
+        // extraOptions;
+
+      config = lib.mkIf cfg.enable (
+        lib.mkMerge [
+          {
+            services.${service} = {
+              enable = true;
+            }
+            // serviceConfig;
+          }
+          extraConfig
+        ]
+      );
+    };
+
   # A Radarr/Sonarr-style arr: HTTP service, data directory, `media` group and
   # a group-writable umask; its database stays the WebUI's.
   mkArr =
@@ -213,6 +266,7 @@ let
     { config, name }:
     let
       toua = config.toua;
+      service = toua.services.${name};
     in
     {
       assertions = [
@@ -241,6 +295,33 @@ let
         # nginx must be able to read certificates referenced by useACMEHost.
         group = "nginx";
       };
+
+      # The certificate-and-vhost block for a service that binds loopback on
+      # this host. `scheme` covers kanidm's TLS backend; `locations` adds
+      # entries and overrides "/" for a vhost that diverges further.
+      vhost =
+        {
+          scheme ? "http",
+          websockets ? false,
+          maxBodySize ? null,
+          extraConfig ? "",
+          locations ? { },
+        }:
+        {
+          useACMEHost = service.domain;
+          forceSSL = true;
+          locations = {
+            "/" = {
+              proxyPass = "${scheme}://${service.host}:${toString service.port}";
+              proxyWebsockets = websockets;
+              extraConfig = lib.concatStringsSep "\n" (
+                lib.optional (maxBodySize != null) "client_max_body_size ${maxBodySize};"
+                ++ lib.optional (extraConfig != "") extraConfig
+              );
+            };
+          }
+          // locations;
+        };
     };
 
   # Points a `sops.secrets.<name>` definition at a file under `secrets/`: `file`
@@ -268,6 +349,7 @@ in
   inherit
     importDir
     mkArr
+    mkDataService
     mkDefaults
     mkEnableOptions
     mkEnabledPackages
@@ -276,5 +358,6 @@ in
     mkSecret
     mkServiceOption
     mkWebService
+    programNames
     ;
 }

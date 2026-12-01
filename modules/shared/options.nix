@@ -1,14 +1,10 @@
 { lib, ... }:
 let
   inherit (lib) mkEnableOption mkOption types;
-  inherit (import ./lib.nix { inherit lib; }) mkEnableOptions;
+  inherit (import ./lib.nix { inherit lib; }) mkEnableOptions programNames;
   groups = import ../groups.nix;
   # Cask-only options are declared in modules/darwin/options.nix.
-  programNames = lib.unique (
-    lib.concatMap (name: builtins.attrNames (groups.${name}.programs or { })) (
-      builtins.attrNames (builtins.removeAttrs groups [ "mac" ])
-    )
-  );
+  names = programNames (lib.attrValues (builtins.removeAttrs groups [ "mac" ]));
 in
 {
   options.toua = {
@@ -44,7 +40,7 @@ in
     };
 
     programs = mkEnableOptions (
-      programNames
+      names
       ++ [
         "dms"
         "kiwidesk"

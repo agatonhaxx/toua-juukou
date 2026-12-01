@@ -66,13 +66,13 @@ selected by a host or user.
 
 ## Hosts
 
-| Host | Purpose |
-| --- | --- |
-| `bender` | NixOS laptop |
-| `baymax` | NixOS desktop workstation, media server, and backup destination |
-| `mac` | nix-darwin laptop |
-| `ponkotsu` | WSL development machine |
-| `wall-e` | Public services and client backup destination |
+| Host       | Purpose                                                         |
+| ---------- | --------------------------------------------------------------- |
+| `bender`   | NixOS laptop                                                    |
+| `baymax`   | NixOS desktop workstation, media server, and backup destination |
+| `mac`      | nix-darwin laptop                                               |
+| `ponkotsu` | WSL development machine                                         |
+| `wall-e`   | Public services and client backup destination                   |
 
 Baymax is installed locally from a NixOS USB installer rather than by
 `nixos-anywhere`; see `hosts/baymax/INSTALL.md`.
@@ -108,7 +108,7 @@ target disk. Do not run it for an ordinary update.
    ungrouped option in `modules/shared/options.nix`. Darwin-only cask options are
    declared in `modules/darwin/options.nix`.
 2. For simple Home Manager toggles, add its name to
-   `modules/programs/cli/default.nix` or `gui/default.nix`. Package-only tools use
+   `modules/programs/default.nix`. Package-only tools use
    the explicit package mappings; simple casks use
    `modules/darwin/brew/default.nix`.
 3. Keep dedicated modules for additional behavior, platform handling, and MIME
@@ -122,12 +122,6 @@ Custom builds live under `pkgs/<name>/package.nix` and are exposed through
 Intel and ARM Linux/macOS. `toua.programs.flow.enable` installs it for the user;
 the media group selects it. Linux uses the upstream Debian
 package with Nix-managed GTK, WebKit, GStreamer codecs, and the Node fallback.
-
-`pkgs.mouse-wheel-debounce` drops mouse wheel encoder chatter. It is not a
-program but a filter on one device: baymax runs it between that wheel and
-libinput through interception-tools, so the events it discards are events no
-compositor sees. It is wired up in `hosts/baymax/default.nix` rather than in a
-module, because it answers one failing wheel and not a fleet-wide policy.
 
 ## Adding or changing a service
 
@@ -336,14 +330,7 @@ leaves the collections in `/var/lib/radicale/collections` alone. Clients point a
 ## Backups
 
 One job runs: Baymax's `~/documents/personal` exports go to the repository
-Wall-E serves as `repos.baymax`. The rest of the layout below is the shape it
-should grow into, not something that is built — see
-[Known gaps](#known-gaps):
-
-```text
-bender/mac/ponkotsu -> Wall-E -> locked repository mirrors on Baymax
-Wall-E services ----------------> separate repository on Baymax
-```
+Wall-E serves as `repos.baymax`.
 
 Keep these offline:
 
@@ -387,16 +374,7 @@ passphrase is a root-only secret under `/run/secrets`, every one of these runs
 borg as root, and borg restores each file's owner by name — so a restore under
 your home comes back belonging to you.
 
-## Quick administration
-
-```sh
-systemctl status SERVICE       # service status
-journalctl -u SERVICE -e       # recent service logs
-sudo nixos-rebuild switch --rollback  # roll back NixOS
-sudo darwin-rebuild switch --rollback # roll back macOS
-```
-
-Service URLs:
+## Service URLs
 
 - Kanidm: `https://sso.huxe.eu`
 - Vaultwarden: `https://vault.huxe.eu`
@@ -431,7 +409,7 @@ is needed to issue one. Keep `dav`'s record DNS-only: behind Cloudflare's proxy,
 nginx would log Cloudflare's addresses and the fail2ban jail on Radicale's `401`s
 would ban them instead of the client.
 Two settings stay in a WebUI: Jellyfin needs
-Wall-E's tailnet address under *Known proxies* to see client addresses instead of
+Wall-E's tailnet address under _Known proxies_ to see client addresses instead of
 the proxy's, and qBittorrent needs its own name allowed by the host-header
 validation above its port.
 
@@ -446,14 +424,3 @@ in their databases — indexers, download clients, root folders, quality profile
 and the hardlink switch. None of that is a config file a host can declare, so
 Nix sets the port, the bind address and the data directory, and the WebUI keeps
 the rest.
-
-## Known gaps
-
-- **Borg backups cover one host.** `modules/nixos/services/borgbackup.nix` runs
-  the `personal` job in `hosts/baymax/default.nix` against `repos.baymax` on
-  Wall-E. The `bender`/`mac`/`ponkotsu` clients, the `mirrors` that would make
-  the copies 3-2-1, and Wall-E's own service repositories are not defined.
-- **Bitwarden SSH agent.** `user/eek/system/env.nix` still carries a `REPLACE-ME`
-  socket path for the Bitwarden desktop agent on macOS.
-
-See [TODO.md](TODO.md) for the scheduled work.

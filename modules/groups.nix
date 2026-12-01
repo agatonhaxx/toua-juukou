@@ -2,7 +2,6 @@
   cli.programs = {
     # keep-sorted start
     atuin.enable = true;
-    bash.enable = true;
     bat.enable = true;
     coreutils.enable = true;
     curl.enable = true;
@@ -22,15 +21,14 @@
     yazi.enable = true;
     zk.enable = true;
     zoxide.enable = true;
-    zsh.enable = true;
     # keep-sorted end
   };
 
   dev.programs = {
     # keep-sorted start
+    devenv.enable = true;
     # gcloud.enable = true;
     jless.enable = true;
-    jnv.enable = true;
     jq.enable = true;
     just.enable = true;
     yq.enable = true;
@@ -53,8 +51,6 @@
     age-plugin-yubikey.enable = true;
     age.enable = true;
     bitwarden-cli.enable = true;
-    htpasswd.enable = true;
-    openssl.enable = true;
     sops.enable = true;
     yubikey-manager.enable = true;
     # keep-sorted end
@@ -72,7 +68,7 @@
       chromium.enable = true;
       discord.enable = true;
       firefox.enable = true;
-      vscode.enable = true;
+      vscode.enable = false;
       wezterm.enable = true;
       # keep-sorted end
     };
@@ -90,7 +86,7 @@
     # keep-sorted start
     gamemode.enable = true;
     gamescope.enable = true;
-    mangohud.enable = true;
+    mangohud.enable = false;
     steam.enable = true;
     # keep-sorted end
   };

@@ -12,7 +12,7 @@ in
   # system options — Steam especially, since its module is what brings the 32-bit
   # graphics stack, the udev rules and the firewall blocks — so they are set here
   # rather than in `modules/programs/`, which is Home Manager. The user-side
-  # piece is `modules/programs/gui/mangohud.nix`.
+  # piece is `modules/programs/mangohud.nix`.
   config = lib.mkMerge [
     (lib.mkIf cfg.steam.enable {
       programs.steam = {
@@ -60,10 +60,6 @@ in
       # sched-ext: a scheduler that keeps the desktop responsive while a game
       # hogs the machine. The module asserts kernel >= 6.12, which this host's
       # default 6.18 already satisfies.
-      services.scx = {
-        enable = true;
-        scheduler = "scx_bpfland";
-      };
     })
 
     (lib.mkIf cfg.gamescope.enable {
@@ -72,7 +68,7 @@ in
 
         # The wrapper carries cap_sys_nice, which gamescope needs to renice
         # itself. Only this wrapped copy is on PATH now, which is why the bare
-        # package was dropped from user/eek/programs/gui/niri.nix — the user
+        # package was dropped from user/eek/programs/niri.nix — the user
         # profile comes first and would have shadowed the capability.
         capSysNice = true;
 

@@ -4,7 +4,6 @@ final: prev: {
   # attributes that anything walking the set would read as extensions.
   chromium-extensions = import ./chromium-extensions.nix { inherit (final) fetchurl; };
   flow = final.callPackage ./flow/package.nix { };
-  mouse-wheel-debounce = final.callPackage ./mouse-wheel-debounce/package.nix { };
 
   # Radicale re-serializes every item in a collection PUT, and vobject 0.9.9
   # cannot write back a vCard property spelled `ENCODING=BASE64`; see the

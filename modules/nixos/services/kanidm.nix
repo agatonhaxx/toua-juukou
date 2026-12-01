@@ -147,13 +147,11 @@ in
 
         # `useACMEHost`, not `enableACME`: nginx references the certificate above
         # rather than creating its own, which keeps the DNS provider in place.
-        services.nginx.virtualHosts.${cfg.domain} = {
-          useACMEHost = cfg.domain;
-          forceSSL = true;
-
-          # Kanidm serves HTTPS itself; nginx does not verify upstreams by
-          # default, which is what makes this work despite the certificate's name.
-          locations."/".proxyPass = "https://${config.services.kanidm.server.settings.bindaddress}";
+        #
+        # Kanidm serves HTTPS itself; nginx does not verify upstreams by
+        # default, which is what makes this work despite the certificate's name.
+        services.nginx.virtualHosts.${cfg.domain} = web.vhost {
+          scheme = "https";
         };
       })
     ]

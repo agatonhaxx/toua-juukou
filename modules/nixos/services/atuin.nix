@@ -36,12 +36,7 @@ in
 
         security.acme.certs.${cfg.domain} = web.certificate;
 
-        services.nginx.virtualHosts.${cfg.domain} = {
-          useACMEHost = cfg.domain;
-          forceSSL = true;
-
-          locations."/".proxyPass = "http://${cfg.host}:${toString cfg.port}";
-        };
+        services.nginx.virtualHosts.${cfg.domain} = web.vhost { };
       })
     ]
   );
