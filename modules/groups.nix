@@ -31,6 +31,7 @@
     jless.enable = true;
     jq.enable = true;
     just.enable = true;
+    nodejs.enable = true;
     yq.enable = true;
     # keep-sorted end
   };
@@ -38,6 +39,7 @@
   agents.programs = {
     claude-code.enable = true;
     codex.enable = true;
+    openspec.enable = true;
   };
 
   k8s.programs = {

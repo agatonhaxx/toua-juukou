@@ -6,6 +6,7 @@
 {
   programs.wezterm = lib.mkIf config.programs.wezterm.enable {
     settings = {
+      font_size = 15;
       window_decorations = "RESIZE";
 
       window_padding = {

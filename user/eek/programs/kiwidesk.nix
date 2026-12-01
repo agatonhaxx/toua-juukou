@@ -77,9 +77,10 @@ in
       end
 
       -- Hide both KiwiShelf bars on every display.
-      space_bar.set_enabled(false)
-      monocle.set_app_bar_enabled(false)
-      scroll.set_app_bar_enabled(false)
+      space_bar.set_visibility(false)
+      monocle.set_app_bar_visibility(false)
+      scroll.set_app_bar_visibility(false)
+      kiwishelf.set_pocket_visibility("hidden")
 
       -- Catppuccin Mocha
       border.set_enabled(true)
@@ -253,6 +254,8 @@ in
             .main_spaces = [] |
             .app_rules = ($app_rules | map_values(tostring)) |
             .space_modes = {"1": "scrolling", "2": "scrolling", "3": "scrolling"} |
+            .settings.gap.global.outer.bottom = 5 |
+            .settings.gap.override |= ((. // {}) | with_entries(.value.outer.bottom = 5)) |
             .monitor_sets |= ((. // []) | map(
               .space_monitor_map = (
                 .monitors as $monitors |
@@ -266,9 +269,10 @@ in
                 } else {} end
               )
             )) |
-            .settings.space_bar.enabled = false |
-            .settings.layout.monocle.app_bar.enabled = false |
-            .settings.layout.scroll.app_bar.enabled = false |
+            .settings.space_bar.visibility = "hidden" |
+            .settings.layout.monocle.app_bar.visibility = "hidden" |
+            .settings.layout.scroll.app_bar.visibility = "hidden" |
+            .settings.kiwishelf.pocket_visibility = "hidden" |
             .settings.border.enabled = true |
             .settings.border.width = 4 |
             .settings.border.focused_color = $mauve |
