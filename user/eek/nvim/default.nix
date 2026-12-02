@@ -130,6 +130,28 @@ in
   extraConfigLua = builtins.readFile ./extra.lua;
 
   keymaps = [
+    # Bracket motions on a Swedish keyboard.
+    {
+      key = "ö";
+      action = "[";
+      mode = [
+        "n"
+        "x"
+        "o"
+      ];
+      options.remap = true;
+    }
+    {
+      key = "ä";
+      action = "]";
+      mode = [
+        "n"
+        "x"
+        "o"
+      ];
+      options.remap = true;
+    }
+
     # Files and search
     {
       key = "<leader>ff";
@@ -291,6 +313,21 @@ in
     }
 
     # Git
+    {
+      key = "]h";
+      action = mkRaw "function() require('gitsigns').nav_hunk('next') end";
+      options.desc = "Next Git hunk";
+    }
+    {
+      key = "[h";
+      action = mkRaw "function() require('gitsigns').nav_hunk('prev') end";
+      options.desc = "Previous Git hunk";
+    }
+    {
+      key = "<leader>gp";
+      action = "<cmd>Gitsigns preview_hunk<cr>";
+      options.desc = "Preview Git hunk";
+    }
     {
       key = "<leader>gg";
       action = mkRaw "function() _G.eek_git.open_repository() end";
@@ -627,6 +664,7 @@ in
 
     rainbow-delimiters.enable = true;
 
+    gitsigns.enable = true;
     lazygit.enable = true;
 
     zk = {

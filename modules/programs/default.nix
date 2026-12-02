@@ -68,7 +68,6 @@ in
     nix-diff = pkgs.nix-diff;
     nodejs = pkgs.nodejs;
     openspec = pkgs.openspec;
-    openssl = pkgs.openssl;
     ouch = pkgs.ouch;
     sops = pkgs.sops;
     yq = pkgs.yq-go;
